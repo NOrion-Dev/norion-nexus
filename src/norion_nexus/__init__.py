@@ -1,2 +1,88 @@
+"""NOrion Nexus application entry point."""
+
+import os
+import stat
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+import uvicorn
+
+from norion_nexus.config import settings
+
+
+def get_runtime_directory() -> Path:
+    """Validate the private Linux runtime directory."""
+
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+
+    if not runtime:
+        raise RuntimeError("XDG_RUNTIME_DIR is not configured.")
+
+    directory = Path(runtime)
+
+    if not directory.is_absolute() or directory.is_symlink():
+        raise RuntimeError("Invalid runtime directory.")
+
+    info = directory.stat()
+
+    if not stat.S_ISDIR(info.st_mode):
+        raise RuntimeError("Runtime path is not a directory.")
+
+    if info.st_uid != os.getuid():
+        raise RuntimeError("Invalid runtime directory owner.")
+
+    if stat.S_IMODE(info.st_mode) & 0o077:
+        raise RuntimeError("Runtime directory is not private.")
+
+    return directory
+
+
 def main() -> None:
-    print("Hello from norion-nexus!")
+    """Start the authenticated local MCP server."""
+
+    from norion_nexus.server import (
+        create_app,
+        create_server,
+    )
+    from norion_nexus.security.token_verifier import (
+        LocalTokenVerifier,
+    )
+
+    runtime_directory = get_runtime_directory()
+
+    verifier = LocalTokenVerifier()
+    server = create_server(verifier)
+    app = create_app(server)
+
+    try:
+        with NamedTemporaryFile(
+            mode="w",
+            prefix="norion-nexus-",
+            suffix=".token",
+            dir=runtime_directory,
+            encoding="utf-8",
+        ) as credential:
+
+            os.fchmod(credential.fileno(), 0o600)
+
+            credential.write(verifier.issue_token())
+            credential.flush()
+
+            print("NOrion Nexus - Local Development")
+            print(f"Endpoint: {settings.resource_url}")
+            print(f"Credential file: {credential.name}")
+            print("Authentication: enabled")
+            print("External access: disabled")
+            print("Token lifetime: 15 minutes")
+
+            uvicorn.run(
+                app,
+                host=settings.host,
+                port=settings.port,
+                log_level="info",
+                proxy_headers=False,
+                access_log=False,
+            )
+
+    finally:
+        verifier.revoke_token()
