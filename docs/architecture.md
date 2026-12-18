@@ -63,3 +63,55 @@ NOrion Nexus MCP Server
 - No paid API dependencies.
 - No access to unrelated projects.
 - External integration feasibility must be validated.
+
+## 8. Local Security Architecture
+
+### Configuration
+
+Centralized immutable settings are defined in config.py.
+
+### Authentication
+
+LocalTokenVerifier implements the MCP TokenVerifier
+interface for temporary local credentials.
+
+Features:
+
+- Cryptographically secure token generation.
+- SHA-256 token digest storage.
+- Constant-time digest comparison.
+- Token expiration.
+- Token rotation.
+- Token revocation.
+- Single active token per verifier instance.
+
+### Authorization
+
+The initial required scope is nexus:read.
+
+Resource validation is explicitly enabled.
+
+### Transport Security
+
+- DNS rebinding protection enabled.
+- Explicit localhost allowlist.
+- Explicit origin allowlist.
+- Request body size limited to 1 MiB.
+- Stateless HTTP mode.
+
+### Application Factory
+
+- create_server creates the configured MCP server.
+- create_app creates the protected Starlette application.
+
+### Current Limitations
+
+- The OAuth issuer URL is a development placeholder.
+- Local credentials are stored in memory.
+- No remote authorization provider is configured.
+- External access remains disabled.
+- Session limits are not enforced in stateless mode.
+
+### Validation
+
+23 automated security tests passed on 2026-12-18.
