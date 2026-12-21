@@ -115,3 +115,43 @@ Resource validation is explicitly enabled.
 ### Validation
 
 23 automated security tests passed on 2026-12-18.
+
+## 9. Secure Application Lifecycle
+
+### Startup
+
+The application starts through the following command:
+
+    uv run norion-nexus
+
+The startup sequence includes:
+
+1. Runtime directory validation.
+2. Ownership and permission verification.
+3. Local token verifier initialization.
+4. MCP server creation.
+5. Temporary credential generation.
+6. Protected HTTP application startup.
+
+### Credential Management
+
+- Credentials are generated at runtime.
+- Credential files use restrictive permissions (0600).
+- Temporary credentials are stored outside the repository.
+- Tokens expire after 900 seconds.
+- Credentials are revoked during normal shutdown.
+- Temporary files are removed during normal shutdown.
+
+### Network Configuration
+
+- Localhost binding only.
+- Proxy headers disabled.
+- Access logging disabled.
+- Explicit host and origin restrictions.
+
+### Validation Status
+
+The authenticated MCP server has been successfully
+tested with an independent local HTTP client.
+
+Remote access remains pending.

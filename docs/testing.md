@@ -118,3 +118,57 @@ Run from the project root:
 - OAuth authorization is not operational.
 - Only one active local token is supported.
 - Production security has not been validated.
+
+## CLI and Secure Startup Tests
+
+Date: 2026-12-21
+
+| ID | Test | Result |
+|---|---|---|
+| T032 | Missing runtime directory | PASS |
+| T033 | Insecure runtime directory | PASS |
+| T034 | Valid runtime directory | PASS |
+| T035 | Secure server startup and cleanup | PASS |
+
+## Automated Regression Summary
+
+- Total automated tests: 27
+- Passed: 27
+- Failed: 0
+- Execution time: 0.133 seconds
+- Exit code: 0
+
+## Independent HTTP Client Validation
+
+Real HTTP communication was validated between
+two independent local processes.
+
+| ID | Test | Result |
+|---|---|---|
+| T036 | CLI server startup | PASS |
+| T037 | Temporary credential generation | PASS |
+| T038 | Unauthenticated request - HTTP 401 | PASS |
+| T039 | Authenticated initialization - HTTP 200 | PASS |
+| T040 | Authenticated tool discovery | PASS |
+| T041 | Authenticated ping invocation | PASS |
+| T042 | Authenticated server information | PASS |
+| T043 | No credential files after shutdown | PASS |
+
+## Validation Environment
+
+- Operating system: Ubuntu 26.04 LTS
+- Python: 3.14.4
+- MCP SDK: 2.3.0
+- Uvicorn: 0.58.0
+- Transport: Streamable HTTP
+- Endpoint: http://127.0.0.1:8000/mcp
+- Token lifetime: 900 seconds
+
+## Current Limitations
+
+- Single active token per verifier.
+- Manual restart required to issue a new token.
+- No operational OAuth authorization provider.
+- No external HTTPS validation.
+- Claude and Codex integration remain pending.
+- Production readiness has not been established.
