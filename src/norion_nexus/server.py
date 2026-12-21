@@ -5,6 +5,7 @@ from mcp.server.auth.settings import AuthSettings
 
 from norion_nexus.config import settings
 from norion_nexus.security.resource import get_resource_url
+from norion_nexus.security.resource_verifier import ResourceBoundVerifier
 from norion_nexus.security.token_verifier import LocalTokenVerifier
 from norion_nexus.security.transport import build_transport_security
 
@@ -17,9 +18,10 @@ def create_server(verifier: LocalTokenVerifier) -> MCPServer:
 
     auth_settings = AuthSettings(
         issuer_url="http://127.0.0.1:8000",
-        resource_server_url=get_resource_url(),
+        resource_server_url=None,
         required_scopes=list(settings.required_scopes),
-        validate_token_resource=True,
+        # ResourceBoundVerifier validates the token audience.
+        validate_token_resource=False,
     )
 
     server = MCPServer(
@@ -28,7 +30,10 @@ def create_server(verifier: LocalTokenVerifier) -> MCPServer:
         description="Multi-agent collaboration platform",
         debug=settings.debug,
         auth=auth_settings,
-        token_verifier=verifier,
+        token_verifier=ResourceBoundVerifier(
+            verifier,
+            get_resource_url(),
+        ),
     )
 
     server.tool()(ping)
