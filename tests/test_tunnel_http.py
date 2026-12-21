@@ -15,13 +15,12 @@ class TestTunnelHTTP(unittest.TestCase):
     def setUp(self):
         self.host = "norion-test.trycloudflare.com"
 
-        self.verifier = LocalTokenVerifier()
-        self.token = self.verifier.issue_token()
-
         with patch.dict(
             os.environ,
             {"NEXUS_TUNNEL_HOST": self.host},
         ):
+            self.verifier = LocalTokenVerifier()
+            self.token = self.verifier.issue_token()
             server = create_server(self.verifier)
             app = create_app(server)
 

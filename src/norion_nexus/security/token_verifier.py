@@ -7,6 +7,7 @@ import time
 from mcp.server.auth.provider import AccessToken, TokenVerifier
 
 from norion_nexus.config import settings
+from norion_nexus.security.resource import get_resource_url
 
 
 class LocalTokenVerifier(TokenVerifier):
@@ -15,6 +16,7 @@ class LocalTokenVerifier(TokenVerifier):
     def __init__(self) -> None:
         self._token_digest: bytes | None = None
         self._expires_at: int = 0
+        self._resource_url = get_resource_url()
 
     def issue_token(self) -> str:
         """Issue a temporary token and invalidate the previous one."""
@@ -55,7 +57,7 @@ class LocalTokenVerifier(TokenVerifier):
             client_id="norion-local-client",
             scopes=list(settings.required_scopes),
             expires_at=self._expires_at,
-            resource=settings.resource_url,
+            resource=self._resource_url,
         )
 
     def revoke_token(self) -> None:
