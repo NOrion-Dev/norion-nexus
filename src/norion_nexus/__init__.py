@@ -54,11 +54,12 @@ def main() -> None:
     verifier = LocalTokenVerifier()
     server = create_server(verifier)
     app = create_app(server)
+    mode = "local" if get_resource_url() == settings.resource_url else "tunnel"
 
     try:
         with NamedTemporaryFile(
             mode="w",
-            prefix="norion-nexus-",
+            prefix=f"norion-nexus-{mode}-{os.getpid()}-",
             suffix=".token",
             dir=runtime_directory,
             encoding="utf-8",

@@ -33,25 +33,73 @@ get_server_info:
 - status: online
 - developer: NOrionDev
 
-## Pending Tests
+## Local Codex CLI validation
 
-- Automated regression tests
-- Authentication
-- Authorization
-- Invalid input handling
-- External HTTPS connectivity
-- Claude connector compatibility
-- Codex CLI integration
-- Shared memory
-- Security validation
+On December 22, 2026, the Linux launcher was tested with Codex CLI
+0.156.1. The full suite passed 80 tests, including 12 launcher tests.
+The manual client checks below are separate from that count.
 
-## Conclusion
+```bash
+env -u NEXUS_TUNNEL_HOST -u NEXUS_MCP_TOKEN uv run --locked python -m unittest discover -s tests -p 'test_codex.py' -v
+env -u NEXUS_TUNNEL_HOST -u NEXUS_MCP_TOKEN uv run --locked python -m unittest discover -s tests
+```
 
-The basic MCP communication cycle has been
-successfully validated in a local environment.
+The launcher tests use a temporary credential and a real loopback
+socket. They mock process replacement, so they can run without a live
+Codex session. They cover launch arguments, missing dependencies,
+listener ownership, credential selection, age, permissions, symlinks,
+token format and tunnel rejection.
 
-External connectivity and multi-agent collaboration
-have not yet been validated.
+### Manual reproduction
+
+1. Follow the [two-terminal setup](../README.md#local-codex-cli-integration).
+2. Check that `/mcp` reports two tools for `norion_nexus`.
+3. Request both calls through that server only. Approve each call individually.
+4. Compare the structured responses with the observations below.
+5. Exit Codex with `/exit`, then stop the server with Ctrl+C.
+6. Check for leftover credentials and listeners without reading token values.
+
+```bash
+find "${XDG_RUNTIME_DIR:?}" -maxdepth 1 -name 'norion-nexus-*.token' | wc -l
+ss -H -ltn 'sport = :8000'
+```
+
+| Check | Observed result |
+|---|---|
+| Discovery | Connected with two tools |
+| `ping` | `NOrion Nexus is online.` |
+| `get_server_info` | NOrion Nexus, 0.1.0, online, NOrionDev |
+| Both responses | `isError` was `false` |
+| Normal shutdown | Zero matching files and no listener on port 8000 |
+
+The [remote Claude test](../README.md#claude-integration) used a
+separate tunnel session. These checks establish individual client
+access. Shared state and communication between agents remain untested.
+
+### Synthetic shell environment check
+
+A separate manual check used Codex CLI 0.156.1 with Nexus disabled.
+The session received three synthetic variables. An explicit exclusion
+targeted `NORION_AUDIT_PRIVATE`. Both runs enabled default exclusions
+with `shell_environment_policy.ignore_default_excludes=false`.
+The Python command checked membership in `os.environ` without printing values.
+
+| Variable | First run | With `--disable shell_snapshot` |
+|---|---|---|
+| `NORION_AUDIT_CONTROL` | Present | Present |
+| `NEXUS_MCP_TOKEN` | Present | Absent |
+| `NORION_AUDIT_PRIVATE` | Present | Absent |
+
+The second run also reported `Failed to create stream fd: Operation not permitted`.
+The cause remains unresolved. This check covers one command, with a custom
+exclusion supplied on the command line. It does not exercise a live token,
+prove isolation from other tools or test a saved user profile.
+
+## Earlier validation records
+
+The counts and limitations below describe earlier test runs.
+The [current breakdown](../README.md#validation-results) includes
+the subsequent authentication, tunnel and launcher tests.
 
 ## Automated Security Tests
 
@@ -164,11 +212,10 @@ two independent local processes.
 - Endpoint: http://127.0.0.1:8000/mcp
 - Token lifetime: 900 seconds
 
-## Current Limitations
+## Limitations of the earlier local runs
 
 - Single active token per verifier.
 - Manual restart required to issue a new token.
 - No operational OAuth authorization provider.
-- No external HTTPS validation.
-- Claude and Codex integration remain pending.
+- These local runs excluded external HTTPS and interactive clients.
 - Production readiness has not been established.
