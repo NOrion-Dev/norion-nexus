@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB)
 ![MCP](https://img.shields.io/badge/MCP-2.3.0-222222)
-![Tests](https://img.shields.io/badge/Tests-65%20Passed-2EA043)
+![Tests](https://img.shields.io/badge/Tests-68%20Passed-2EA043)
 ![Status](https://img.shields.io/badge/Status-Experimental-orange)
 ![Version](https://img.shields.io/badge/Version-0.1.0-blue)
 
@@ -27,7 +27,7 @@ network security and AI interoperability using Python.
 - DNS rebinding protection.
 - Restricted host and origin validation.
 - Temporary HTTPS connectivity through Cloudflare Tunnel.
-- 65 automated tests covering application and security behavior.
+- 68 automated tests covering application and security behavior.
 - Architecture Decision Records (ADRs).
 
 ## Architecture
@@ -169,14 +169,14 @@ Last documented validation: December 22, 2026.
 | Token security | 8 |
 | Transport security | 5 |
 | HTTP security integration | 10 |
-| CLI and credential lifecycle | 4 |
+| CLI and credential lifecycle | 7 |
 | Tunnel security | 8 |
 | Tunnel HTTP integration | 4 |
 | Resource identity | 6 |
 | Resource isolation | 6 |
 | Resource-bound verification | 8 |
 | Bearer authentication regression | 6 |
-| **Total** | **65** |
+| **Total** | **68** |
 
 The repository history was also scanned using Gitleaks
 v8.30.1. No secrets were detected in the nine commits
