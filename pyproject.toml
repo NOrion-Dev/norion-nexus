@@ -13,6 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
+norion-codex = "norion_nexus.codex:main"
 norion-nexus = "norion_nexus:main"
 
 [build-system]

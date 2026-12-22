@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB)
 ![MCP](https://img.shields.io/badge/MCP-2.3.0-222222)
-![Tests](https://img.shields.io/badge/Tests-68%20Passed-2EA043)
+![Tests](https://img.shields.io/badge/Tests-80%20Passed-2EA043)
 ![Status](https://img.shields.io/badge/Status-Experimental-orange)
 ![Version](https://img.shields.io/badge/Version-0.1.0-blue)
 
@@ -27,7 +27,8 @@ network security and AI interoperability using Python.
 - DNS rebinding protection.
 - Restricted host and origin validation.
 - Temporary HTTPS connectivity through Cloudflare Tunnel.
-- 68 automated tests covering application and security behavior.
+- Local Codex CLI launcher for Linux.
+- 80 automated tests covering application and security behavior.
 - Architecture Decision Records (ADRs).
 
 ## Architecture
@@ -36,7 +37,7 @@ network security and AI interoperability using Python.
 flowchart TD
     A[Claude MCP Client] -->|HTTPS| B[Cloudflare Tunnel]
     B --> C[Uvicorn and Starlette]
-    D[Local MCP Client] -->|HTTP| C
+    D[Local Codex CLI] -->|HTTP| C
     C --> E[Bearer Authentication]
     E --> F[Resource and Scope Validation]
     F --> G[MCP Server]
@@ -176,7 +177,8 @@ Last documented validation: December 22, 2026.
 | Resource isolation | 6 |
 | Resource-bound verification | 8 |
 | Bearer authentication regression | 6 |
-| **Total** | **68** |
+| Codex CLI launcher | 12 |
+| **Total** | **80** |
 
 The repository history was also scanned using Gitleaks
 v8.30.1. No secrets were detected in the nine commits
@@ -204,6 +206,40 @@ authentication on December 21, 2026.
 The integration was tested with the
 2025-06-18 MCP protocol version.
 
+## Local Codex CLI integration
+
+On Linux, open two terminals in the project root under the same user.
+Use a trusted Codex CLI installation on your PATH and sign in first.
+The launcher needs a private XDG runtime directory and access to Linux
+process information under `/proc`.
+
+Start Nexus in the first terminal and wait for the server to listen.
+
+```bash
+env -u NEXUS_TUNNEL_HOST uv run --locked norion-nexus
+```
+
+Start the client in the second terminal.
+
+```bash
+env -u NEXUS_TUNNEL_HOST uv run --locked norion-codex
+```
+
+In Codex, run `/mcp` and look for `norion_nexus` with two tools.
+Ask it to call `ping` and `get_server_info` using only that server.
+The launcher reads the temporary credential automatically. Never paste
+the token into a prompt. The default lifetime is 15 minutes. To renew it,
+exit Codex, stop Nexus with Ctrl+C and repeat both commands.
+
+The launcher disables shell snapshots and enables default environment
+exclusions for this session. Commands may lose access to variables whose
+names contain `TOKEN`, `KEY` or `SECRET`. The launcher leaves custom
+exclusion lists untouched. Codex itself receives the credential. Use a
+trusted client configuration. The two-tool limit applies only to Nexus.
+
+See the [manual test](docs/testing.md#local-codex-cli-validation) and
+[launcher design](docs/ADR/ADR-005.md) for details.
+
 ## Project structure
 
 ```text
@@ -215,6 +251,7 @@ norion-nexus/
 ├── src/
 │   └── norion_nexus/
 │       ├── __init__.py
+│       ├── codex.py
 │       ├── config.py
 │       ├── server.py
 │       └── security/
@@ -257,7 +294,7 @@ norion-nexus/
 - [x] Transport security
 - [x] Remote HTTPS connectivity
 - [x] Claude connector integration
-- [ ] Codex CLI integration
+- [x] Local Codex CLI integration on Linux
 - [ ] Persistent shared memory using SQLite
 - [ ] Controlled inter-agent messaging
 - [ ] OAuth authorization and credential renewal
