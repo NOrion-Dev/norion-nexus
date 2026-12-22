@@ -25,3 +25,30 @@ secrets/
 # Logs
 *.log
 logs/
+
+# Additional security protections
+*.token
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.secret
+credentials.json
+credentials.yaml
+credentials.yml
+secrets.json
+secrets.yaml
+secrets.yml
+
+# SSH private keys
+id_rsa
+id_ed25519
+id_ecdsa
+
+# Cloudflare local credentials
+.cloudflared/
+cloudflared-credentials.json
+
+# Local security audit reports
+gitleaks-report.json
+gitleaks-report.sarif
