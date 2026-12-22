@@ -1,5 +1,7 @@
 """Tests for the NOrion Nexus application entry point."""
 
+from contextlib import redirect_stdout
+from io import StringIO
 import os
 import stat
 import tempfile
@@ -41,6 +43,56 @@ class TestCLI(unittest.TestCase):
                     get_runtime_directory(),
                     Path(directory),
                 )
+
+
+    def startup_output(self, host):
+        with tempfile.TemporaryDirectory() as directory:
+            env = {
+                "XDG_RUNTIME_DIR": directory,
+                "NEXUS_TUNNEL_HOST": host,
+            }
+            output = StringIO()
+
+            with patch.dict(os.environ, env), redirect_stdout(output):
+                with patch("norion_nexus.uvicorn.run") as run:
+                    main()
+                    run.assert_called_once()
+                    self.assertEqual(
+                        run.call_args.kwargs["host"],
+                        "127.0.0.1",
+                    )
+
+            return output.getvalue()
+
+    def test_local_output(self):
+        output = self.startup_output("")
+        self.assertIn(
+            "MCP resource: http://127.0.0.1:8000/mcp",
+            output,
+        )
+        self.assertIn("Tunnel host: not configured", output)
+
+    def test_tunnel_output(self):
+        output = self.startup_output(
+            "norion-test.trycloudflare.com"
+        )
+        self.assertIn(
+            "Local endpoint: http://127.0.0.1:8000/mcp",
+            output,
+        )
+        self.assertIn(
+            "MCP resource: https://norion-test.trycloudflare.com/mcp",
+            output,
+        )
+        self.assertIn(
+            "Tunnel host: configured (connectivity unverified)",
+            output,
+        )
+        self.assertNotIn("External access: disabled", output)
+
+    def test_invalid_tunnel_output(self):
+        with self.assertRaises(ValueError):
+            self.startup_output("example.invalid")
 
     def test_secure_server_startup(self):
         with tempfile.TemporaryDirectory() as directory:

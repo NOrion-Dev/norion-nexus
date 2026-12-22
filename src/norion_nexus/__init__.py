@@ -8,6 +8,7 @@ from tempfile import NamedTemporaryFile
 import uvicorn
 
 from norion_nexus.config import settings
+from norion_nexus.security.resource import get_resource_url
 
 
 def get_runtime_directory() -> Path:
@@ -69,11 +70,16 @@ def main() -> None:
             credential.flush()
 
             print("NOrion Nexus - Local Development")
-            print(f"Endpoint: {settings.resource_url}")
+            print(f"Local endpoint: {settings.resource_url}")
+            resource = get_resource_url()
+            print(f"MCP resource: {resource}")
             print(f"Credential file: {credential.name}")
             print("Authentication: enabled")
-            print("External access: disabled")
-            print("Token lifetime: 15 minutes")
+            if resource == settings.resource_url:
+                print("Tunnel host: not configured")
+            else:
+                print("Tunnel host: configured (connectivity unverified)")
+            print(f"Token lifetime: {settings.token_lifetime_seconds} seconds")
 
             uvicorn.run(
                 app,
