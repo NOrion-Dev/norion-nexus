@@ -1,56 +1,273 @@
 # NOrion Nexus
 
-Experimental multi-agent collaboration platform.
+![Python](https://img.shields.io/badge/Python-3.14-3776AB)
+![MCP](https://img.shields.io/badge/MCP-2.3.0-222222)
+![Tests](https://img.shields.io/badge/Tests-65%20Passed-2EA043)
+![Status](https://img.shields.io/badge/Status-Experimental-orange)
+![Version](https://img.shields.io/badge/Version-0.1.0-blue)
 
-## Vision
+An experimental Model Context Protocol (MCP) server
+for controlled AI tool access and future multi-agent
+collaboration.
 
-Enable collaboration between AI agents through a
-shared communication and orchestration layer.
+NOrion Nexus provides an authenticated communication
+layer that allows compatible AI clients to discover
+and invoke explicitly registered tools through HTTP.
 
-## Objectives
+The project explores backend engineering, authentication,
+network security and AI interoperability using Python.
 
-- Connect Claude and OpenAI Codex through MCP.
-- Enable controlled communication between agents.
-- Implement shared persistent memory.
-- Maintain secure and restricted tool execution.
-- Avoid additional API and infrastructure costs.
+## Project highlights
 
-## Technology Stack
+- Authenticated MCP server built with Python.
+- Successful remote integration with Claude.
+- Resource-bound bearer token verification.
+- Token expiration, rotation and revocation.
+- Scope-based authorization.
+- DNS rebinding protection.
+- Restricted host and origin validation.
+- Temporary HTTPS connectivity through Cloudflare Tunnel.
+- 65 automated tests covering application and security behavior.
+- Architecture Decision Records (ADRs).
 
-- Python 3.14
-- MCP SDK 2.3.0
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Claude MCP Client] -->|HTTPS| B[Cloudflare Tunnel]
+    B --> C[Uvicorn and Starlette]
+    D[Local MCP Client] -->|HTTP| C
+    C --> E[Bearer Authentication]
+    E --> F[Resource and Scope Validation]
+    F --> G[MCP Server]
+    G --> H[ping]
+    G --> I[get_server_info]
+
+    style E fill:#124734,color:#ffffff
+    style F fill:#124734,color:#ffffff
+    style G fill:#15365c,color:#ffffff
+```
+
+The server listens on the local loopback interface.
+Remote connectivity is optional and requires an
+explicitly configured tunnel hostname.
+
+## Technology stack
+
+| Technology | Purpose |
+|---|---|
+| Python 3.14 | Backend development |
+| MCP Python SDK 2.3.0 | Protocol implementation |
+| Starlette | ASGI application |
+| Uvicorn | HTTP server |
+| uv | Dependency and environment management |
+| Cloudflare Tunnel | Temporary HTTPS connectivity |
+| unittest | Automated testing |
+| Gitleaks | Repository secret scanning |
+| Git | Version control |
+
+## Security architecture
+
+### Authentication
+
+Bearer credentials are generated at runtime and
+validated before protected MCP operations.
+
+The current implementation includes:
+
+- Temporary credentials with a 15-minute lifetime.
+- In-memory token verification.
+- Token revocation and rotation.
+- Resource-specific token validation.
+- Restricted credential file permissions.
+- Credential cleanup during normal shutdown.
+
+### Transport security
+
+- Local loopback binding by default.
+- Explicit host allowlisting.
+- Origin validation.
+- DNS rebinding protection.
+- Restricted request body size.
+- Explicit tunnel hostname validation.
+
+### Authorization
+
+The current server requires the `nexus:read` scope.
+
+Only explicitly registered tools are exposed.
+The available tools do not provide shell execution
+or general filesystem access.
+
+## Available MCP tools
+
+| Tool | Description | Access |
+|---|---|---|
+| `ping` | Checks server availability | Read-only |
+| `get_server_info` | Returns server metadata | Read-only |
+
+### Example response
+
+```json
+{
+  "name": "NOrion Nexus",
+  "version": "0.1.0",
+  "status": "online",
+  "developer": "NOrionDev"
+}
+```
+
+## Getting started
+
+### Requirements
+
+- Linux with a private XDG runtime directory
+- Python 3.14 or compatible newer version
 - uv
 - Git
-- Cloudflare Tunnel (planned)
-- Codex CLI (planned integration)
-- SQLite (planned)
 
-## Current Status
+### Installation
 
-Version: 0.1.0
+```bash
+git clone https://github.com/NOrion-Dev/norion-nexus.git
+cd norion-nexus
+uv sync --locked
+```
 
-The local MCP server is operational.
+### Start the local server
 
-Validated capabilities:
+```bash
+uv run norion-nexus
+```
 
-- HTTP transport
-- MCP session initialization
-- Tool discovery
-- Tool invocation
-- Structured responses
+Default endpoint:
 
-Available tools:
+```text
+http://127.0.0.1:8000/mcp
+```
 
-- ping
-- get_server_info
+The application creates a temporary credential file
+inside the user's private runtime directory.
 
-Claude and Codex integration is pending.
+Never commit credentials or include bearer tokens
+in URLs, screenshots or public documentation.
 
-## Security
+## Testing
 
-The server currently runs on localhost.
-No external access or command execution is enabled.
+Run the automated test suite:
 
-## Developer
+```bash
+uv run --locked python -m unittest discover -s tests -v
+```
 
-NOrionDev
+### Validation results
+
+Last documented validation: December 22, 2026.
+
+| Test category | Passed |
+|---|---:|
+| Token security | 8 |
+| Transport security | 5 |
+| HTTP security integration | 10 |
+| CLI and credential lifecycle | 4 |
+| Tunnel security | 8 |
+| Tunnel HTTP integration | 4 |
+| Resource identity | 6 |
+| Resource isolation | 6 |
+| Resource-bound verification | 8 |
+| Bearer authentication regression | 6 |
+| **Total** | **65** |
+
+The repository history was also scanned using Gitleaks
+v8.30.1. No secrets were detected in the nine commits
+reviewed during the December 22, 2026 audit.
+
+These results represent a point-in-time validation
+and do not guarantee the absence of vulnerabilities.
+
+## Claude integration
+
+Remote interoperability was validated with Claude
+using a temporary Cloudflare Tunnel and bearer
+authentication on December 21, 2026.
+
+| Operation | Result |
+|---|---|
+| Unauthenticated request rejection | HTTP 401 |
+| MCP initialization | HTTP 200 |
+| Initialization notification | HTTP 202 |
+| Tool discovery | HTTP 200 |
+| Authenticated ping | Successful |
+| Server metadata retrieval | Successful |
+| Claude connector integration | Successful |
+
+The integration was tested with the
+2025-06-18 MCP protocol version.
+
+## Project structure
+
+```text
+norion-nexus/
+├── docs/
+│   ├── ADR/
+│   ├── architecture.md
+│   └── testing.md
+├── src/
+│   └── norion_nexus/
+│       ├── __init__.py
+│       ├── config.py
+│       ├── server.py
+│       └── security/
+│           ├── resource.py
+│           ├── resource_verifier.py
+│           ├── token_verifier.py
+│           └── transport.py
+├── tests/
+├── .env.example
+├── .gitignore
+├── pyproject.toml
+├── uv.lock
+├── SECURITY.md
+└── README.md
+```
+
+## Documentation
+
+- [Security policy](SECURITY.md)
+
+- [System architecture](docs/architecture.md)
+- [Testing documentation](docs/testing.md)
+- [Architecture Decision Records](docs/ADR/)
+
+## Current limitations
+
+- Experimental development environment.
+- Manual credential renewal.
+- Temporary tunnel addresses.
+- No complete OAuth authorization provider.
+- No persistent shared memory.
+- No autonomous agent-to-agent communication.
+- No production deployment validation.
+
+## Roadmap
+
+- [x] Local MCP server implementation
+- [x] Bearer authentication
+- [x] Resource isolation
+- [x] Transport security
+- [x] Remote HTTPS connectivity
+- [x] Claude connector integration
+- [ ] Codex CLI integration
+- [ ] Persistent shared memory using SQLite
+- [ ] Controlled inter-agent messaging
+- [ ] OAuth authorization and credential renewal
+- [ ] Agent orchestration
+- [ ] Continuous integration and automated security scans
+
+## Author
+
+**NOrionDev**
+
+Backend Development · AI Integration · Security Engineering
+
+[GitHub Profile](https://github.com/NOrion-Dev)
