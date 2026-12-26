@@ -33,6 +33,70 @@ get_server_info:
 - status: online
 - developer: NOrionDev
 
+## SQLite persistence validation
+
+Validation date: December 26, 2026.
+
+### Environment
+
+- Python 3.14.4
+- SQLite 3.46.1
+- Linux
+- Schema version 1
+
+### Automated tests
+
+| Category | Passed |
+|---|---:|
+| Schema migrations | 6 |
+| Private storage | 8 |
+| Memory operations | 6 |
+| **New tests** | **20** |
+| **Complete regression suite** | **100** |
+
+All 100 automated tests passed with zero failures,
+errors or skipped tests.
+
+### Permission compatibility
+
+Storage initialization was validated using three
+different file creation masks.
+
+| File creation mask | Result |
+|---|---|
+| 002 | 8/8 passed |
+| 022 | 8/8 passed |
+| 077 | 8/8 passed |
+
+### Independent process validation
+
+Two independent Python processes used the same temporary
+SQLite database.
+
+The first process created two projects and stored a note
+before terminating. The second process reopened the database
+and recovered the original note.
+
+| Validation | Result |
+|---|---|
+| Persistent write | PASS |
+| Independent process recovery | PASS |
+| Project-scoped lookup | PASS |
+| Cross-project lookup returned no data | PASS |
+| Database permissions | 0600 |
+| Database integrity | PASS |
+| Foreign key integrity | PASS |
+| Temporary storage cleanup | PASS |
+
+### Scope and limitations
+
+The validation used synthetic records and temporary storage.
+
+Project-scoped queries were verified. Individual agent
+authorization and MCP memory operations remain pending.
+
+The database does not provide encryption at rest by default.
+
 ## Local Codex CLI validation
 
 On December 22, 2026, the Linux launcher was tested with Codex CLI

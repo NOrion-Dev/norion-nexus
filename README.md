@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB)
 ![MCP](https://img.shields.io/badge/MCP-2.3.0-222222)
-![Tests](https://img.shields.io/badge/Tests-80%20Passed-2EA043)
+![Tests](https://img.shields.io/badge/Tests-100%20Passed-2EA043)
 ![Status](https://img.shields.io/badge/Status-Experimental-orange)
 ![Version](https://img.shields.io/badge/Version-0.1.0-blue)
 
@@ -28,7 +28,10 @@ network security and AI interoperability using Python.
 - Restricted host and origin validation.
 - Temporary HTTPS connectivity through Cloudflare Tunnel.
 - Local Codex CLI launcher for Linux.
-- 80 automated tests covering application and security behavior.
+- Project-scoped SQLite persistence for internal use.
+- Transactional schema initialization and rollback.
+- Private local database storage on Linux.
+- 100 automated tests covering application and security behavior.
 - Architecture Decision Records (ADRs).
 
 ## Architecture
@@ -153,6 +156,41 @@ inside the user's private runtime directory.
 Never commit credentials or include bearer tokens
 in URLs, screenshots or public documentation.
 
+## Persistent memory
+
+NOrion Nexus includes an internal SQLite persistence layer
+for storing project-specific notes across process restarts.
+
+The current implementation supports:
+
+- Project creation with UUID identifiers.
+- Append-only memory entries.
+- Project-scoped retrieval.
+- UTC timestamps.
+- Bounded queries and entry sizes.
+- Transactional schema initialization.
+- Foreign key enforcement.
+- Private Linux storage permissions.
+
+The default database location is:
+
+    ~/.local/share/norion-nexus/memory.sqlite3
+
+An absolute XDG_DATA_HOME overrides the default data directory.
+
+The database is created when the storage layer is opened.
+Database files remain outside the Git repository.
+
+The storage layer has been validated across independent
+Python processes using synthetic data.
+
+Memory operations are currently internal. Agent-specific
+authorization and MCP memory tools remain under development.
+
+SQLite contents are not encrypted at rest by default.
+
+See [ADR-006](docs/ADR/ADR-006.md) for implementation details.
+
 ## Testing
 
 Run the automated test suite:
@@ -163,7 +201,7 @@ uv run --locked python -m unittest discover -s tests -v
 
 ### Validation results
 
-Last documented validation: December 22, 2026.
+Last documented validation: December 26, 2026.
 
 | Test category | Passed |
 |---|---:|
@@ -178,7 +216,10 @@ Last documented validation: December 22, 2026.
 | Resource-bound verification | 8 |
 | Bearer authentication regression | 6 |
 | Codex CLI launcher | 12 |
-| **Total** | **80** |
+| SQLite schema migrations | 6 |
+| Storage security and persistence | 8 |
+| Project memory operations | 6 |
+| **Total** | **100** |
 
 The repository history was also scanned using Gitleaks
 v8.30.1. No secrets were detected in the nine commits
@@ -253,7 +294,10 @@ norion-nexus/
 │       ├── __init__.py
 │       ├── codex.py
 │       ├── config.py
+│       ├── memory.py
+│       ├── migrations.py
 │       ├── server.py
+│       ├── storage.py
 │       └── security/
 │           ├── resource.py
 │           ├── resource_verifier.py
@@ -282,7 +326,7 @@ norion-nexus/
 - Manual credential renewal.
 - Temporary tunnel addresses.
 - No complete OAuth authorization provider.
-- No persistent shared memory.
+- Persistent memory is internal and unavailable through MCP tools.
 - No autonomous agent-to-agent communication.
 - No production deployment validation.
 
@@ -295,7 +339,9 @@ norion-nexus/
 - [x] Remote HTTPS connectivity
 - [x] Claude connector integration
 - [x] Local Codex CLI integration on Linux
-- [ ] Persistent shared memory using SQLite
+- [x] Internal project-scoped SQLite persistence
+- [ ] Per-agent identity and project authorization
+- [ ] Authorized shared memory through MCP
 - [ ] Controlled inter-agent messaging
 - [ ] OAuth authorization and credential renewal
 - [ ] Agent orchestration

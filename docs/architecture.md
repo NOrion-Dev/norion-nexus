@@ -7,22 +7,10 @@ layer for collaboration between AI agents.
 
 ## 2. Architecture
 
-Planned architecture:
-
-Claude
-  |
-  | HTTPS
-  v
-Cloudflare Tunnel
-  |
-  v
-NOrion Nexus MCP Server
-  |
-  +-- Tool Registry
-  +-- Security Layer
-  +-- Agent Orchestrator
-  +-- Codex CLI Adapter
-  +-- Shared Memory (SQLite)
+The server listens on loopback in both modes. In local mode, Codex CLI
+connects directly. In tunnel mode, a configured HTTPS tunnel forwards
+requests to the loopback listener. Each mode uses its own resource URL.
+The two clients were tested in separate sessions.
 
 ## 3. Implemented Components
 
@@ -32,6 +20,12 @@ NOrion Nexus MCP Server
 - MCP session management
 - Tool discovery and invocation
 - Structured responses
+- Resource-bound bearer authentication and scope checks
+- Optional HTTPS tunnel with an explicit host allowlist
+- Remote Claude connector and local Codex CLI launcher
+- [Project-scoped SQLite storage](ADR/ADR-006.md)
+- Transactional schema initialization
+- Internal project memory operations
 
 ## 4. Local Configuration
 
@@ -50,19 +44,16 @@ NOrion Nexus MCP Server
 
 ## 6. Pending Components
 
-- Authentication and authorization
-- Secure remote connectivity
-- Claude integration
-- Codex CLI adapter
-- Agent orchestration
-- Persistent shared memory
+- Authorized MCP memory tools
+- Per-agent identity and project permissions
+- Controlled messaging and task orchestration
 
 ## 7. Constraints
 
 - No additional financial investment.
 - No paid API dependencies.
 - No access to unrelated projects.
-- External integration feasibility must be validated.
+- Remote access requires an explicitly configured tunnel.
 
 ## 8. Local Security Architecture
 
@@ -89,7 +80,7 @@ Features:
 
 The initial required scope is nexus:read.
 
-Resource validation is explicitly enabled.
+ResourceBoundVerifier checks the token against the configured resource.
 
 ### Transport Security
 
@@ -107,9 +98,9 @@ Resource validation is explicitly enabled.
 ### Current Limitations
 
 - The OAuth issuer URL is a development placeholder.
-- Local credentials are stored in memory.
+- The verifier holds a digest in memory. The CLI writes a temporary token file.
 - No remote authorization provider is configured.
-- External access remains disabled.
+- A single client identity cannot distinguish individual agents.
 - Session limits are not enforced in stateless mode.
 
 ### Validation
@@ -154,4 +145,4 @@ The startup sequence includes:
 The authenticated MCP server has been successfully
 tested with an independent local HTTP client.
 
-Remote access remains pending.
+See the [testing report](testing.md) for the separate client validations.
