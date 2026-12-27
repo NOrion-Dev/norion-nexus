@@ -33,6 +33,22 @@ get_server_info:
 - status: online
 - developer: NOrionDev
 
+## SQLite version 2 validation on December 27, 2026
+
+The full suite passed 150 tests with no failures, errors or skips on
+Python 3.14.4 and SQLite 3.46.1. This includes 6 updated baseline
+migration tests and 8 new version 2 tests.
+
+```bash
+uv run --locked python -m unittest discover -s tests -p 'test_migrations*.py' -v
+```
+
+Disposable fixtures covered legacy note and index preservation, repeated
+initialization, rollback after an interrupted ALTER TABLE, foreign key
+violations, unexpected schemas and paired metadata. The metadata check
+does not establish the authenticity of an author or validate a deadline.
+These tests do not report the version of a user's persistent database.
+
 ## Authorized memory validation on December 27, 2026
 
 The regression suite passed all 142 tests with zero failures, errors or
