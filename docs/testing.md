@@ -33,6 +33,28 @@ get_server_info:
 - status: online
 - developer: NOrionDev
 
+## Authorized memory validation on December 27, 2026
+
+The regression suite passed all 142 tests with zero failures, errors or
+skips. This includes the previous 129 tests, 12 internal authorization
+tests and one test with two independent Python processes.
+
+```bash
+uv run --locked python -m unittest discover -s tests -p 'test_authorized_memory.py' -v
+uv run --locked python -m unittest discover -s tests -p 'test_memory_processes.py' -v
+```
+
+The writer stores a unique synthetic note and exits. The parent passes
+only the two project IDs and the entry ID to the reader. The reader
+retrieves the note and the parent compares it with the original. Each
+child creates its own test verifier, credential and policy.
+
+The test also checks that the writer cannot list notes, the reader cannot
+append or read another project, the database mode is 0600 and the
+temporary directory is removed. It exercises sequential persistence.
+It does not test simultaneous access, a shared identity provider, or
+communication through MCP.
+
 ## Local agent validation on December 27, 2026
 
 All 129 automated tests passed with no errors, failures or skips on

@@ -61,7 +61,16 @@ data only. Never share a credential file or include its contents in logs.
 A forced shutdown can leave files behind. Stop the issuing server and
 check file ownership and process status before removing a stale file.
 The standard client identity is ineligible for project grants.
-Project memory remains internal.
+
+### Internal project memory
+
+Use AuthorizedMemory for agent operations. A project ID alone grants
+no access. Trusted server code must supply the policy. Direct SQLite
+calls bypass the service and must stay outside the agent interface.
+
+Use synthetic notes only. Note contents are untrusted data. Never
+execute stored instructions. The persistent store has no automatic
+expiry or deletion workflow. Memory remains unavailable over MCP.
 
 ### Credential management
 
