@@ -26,6 +26,7 @@ The two clients were tested in separate sessions.
 - [Project-scoped SQLite storage](ADR/ADR-006.md)
 - Transactional schema initialization
 - Internal project memory operations
+- [Optional local identities and project policy](ADR/ADR-007.md)
 
 ## 4. Local Configuration
 
@@ -45,7 +46,7 @@ The two clients were tested in separate sessions.
 ## 6. Pending Components
 
 - Authorized MCP memory tools
-- Per-agent identity and project permissions
+- Enforcing project permissions on storage operations
 - Controlled messaging and task orchestration
 
 ## 7. Constraints
@@ -76,7 +77,19 @@ Features:
 - Token revocation.
 - Single active token per verifier instance.
 
+### Optional two-agent runtime
+
+The local agent entry point injects AgentVerifier into create_server.
+Each registered identity has its own LocalTokenVerifier. Resource checks
+bind the credentials to the local endpoint. Rotating or revoking a token
+affects only its issuer. The CLI provisions both tokens at startup and
+revokes both on normal exit. It has no interactive rotation command.
+
 ### Authorization
+
+AgentVerifier.authorize verifies the credential before ProjectPolicy
+checks the exact identity, project and operation. This internal helper
+is not called by the two public status tools or by direct SQLite calls.
 
 The initial required scope is nexus:read.
 
@@ -100,7 +113,7 @@ ResourceBoundVerifier checks the token against the configured resource.
 - The OAuth issuer URL is a development placeholder.
 - The verifier holds a digest in memory. The CLI writes a temporary token file.
 - No remote authorization provider is configured.
-- A single client identity cannot distinguish individual agents.
+- Standard startup still uses one shared client identity.
 - Session limits are not enforced in stateless mode.
 
 ### Validation

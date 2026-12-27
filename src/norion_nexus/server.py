@@ -1,6 +1,7 @@
 """NOrion Nexus - Secured local MCP Server."""
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.auth.provider import TokenVerifier
 from mcp.server.auth.settings import AuthSettings
 
 from norion_nexus.config import settings
@@ -13,8 +14,8 @@ from norion_nexus.security.transport import build_transport_security
 token_verifier = LocalTokenVerifier()
 
 
-def create_server(verifier: LocalTokenVerifier) -> MCPServer:
-    """Create an MCP server with local authentication."""
+def create_server(verifier: TokenVerifier) -> MCPServer:
+    """Create an MCP server with an injected token verifier."""
 
     auth_settings = AuthSettings(
         issuer_url="http://127.0.0.1:8000",

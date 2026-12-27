@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB)
 ![MCP](https://img.shields.io/badge/MCP-2.3.0-222222)
-![Tests](https://img.shields.io/badge/Tests-100%20Passed-2EA043)
+![Tests](https://img.shields.io/badge/Tests-129%20Passed-2EA043)
 ![Status](https://img.shields.io/badge/Status-Experimental-orange)
 ![Version](https://img.shields.io/badge/Version-0.1.0-blue)
 
@@ -31,7 +31,7 @@ network security and AI interoperability using Python.
 - Project-scoped SQLite persistence for internal use.
 - Transactional schema initialization and rollback.
 - Private local database storage on Linux.
-- 100 automated tests covering application and security behavior.
+- 129 automated tests covering application and security behavior.
 - Architecture Decision Records (ADRs).
 
 ## Architecture
@@ -156,6 +156,27 @@ inside the user's private runtime directory.
 Never commit credentials or include bearer tokens
 in URLs, screenshots or public documentation.
 
+## Two local identities (experimental)
+
+For a local development session on Linux, stop the standard server first.
+Keep tunnels disconnected and run this command from the repository root.
+
+```bash
+env -u NEXUS_TUNNEL_HOST uv run --locked python -m norion_nexus.agent_runtime
+```
+
+The server issues separate temporary credentials for `codex` and
+`reviewer`. These labels identify credentials. They do not prove which
+application holds a credential. Both can call only `ping` and
+`get_server_info`. Neither grants access to project notes.
+
+The Codex launcher selects the top-level credential. The reviewer file
+uses a separate private directory under the same Linux account.
+Processes running as that user may read both files. Stop with Ctrl+C
+and restart to renew the credentials. The standard startup is unchanged.
+
+See [ADR-007](docs/ADR/ADR-007.md) for the policy and its limits.
+
 ## Persistent memory
 
 NOrion Nexus includes an internal SQLite persistence layer
@@ -184,8 +205,8 @@ Database files remain outside the Git repository.
 The storage layer has been validated across independent
 Python processes using synthetic data.
 
-Memory operations are currently internal. Agent-specific
-authorization and MCP memory tools remain under development.
+Memory operations are internal. The project policy is tested separately
+from SQLite. No MCP tool can read or append notes.
 
 SQLite contents are not encrypted at rest by default.
 
@@ -201,7 +222,7 @@ uv run --locked python -m unittest discover -s tests -v
 
 ### Validation results
 
-Last documented validation: December 26, 2026.
+Last documented validation: December 27, 2026.
 
 | Test category | Passed |
 |---|---:|
@@ -219,7 +240,11 @@ Last documented validation: December 26, 2026.
 | SQLite schema migrations | 6 |
 | Storage security and persistence | 8 |
 | Project memory operations | 6 |
-| **Total** | **100** |
+| Project permissions | 8 |
+| Agent credential verification | 9 |
+| Agent HTTP integration | 5 |
+| Agent runtime | 7 |
+| **Total** | **129** |
 
 The repository history was also scanned using Gitleaks
 v8.30.1. No secrets were detected in the nine commits
@@ -292,6 +317,7 @@ norion-nexus/
 ├── src/
 │   └── norion_nexus/
 │       ├── __init__.py
+│       ├── agent_runtime.py
 │       ├── codex.py
 │       ├── config.py
 │       ├── memory.py
@@ -299,6 +325,8 @@ norion-nexus/
 │       ├── server.py
 │       ├── storage.py
 │       └── security/
+│           ├── agent_verifier.py
+│           ├── project_access.py
 │           ├── resource.py
 │           ├── resource_verifier.py
 │           ├── token_verifier.py
@@ -340,7 +368,8 @@ norion-nexus/
 - [x] Claude connector integration
 - [x] Local Codex CLI integration on Linux
 - [x] Internal project-scoped SQLite persistence
-- [ ] Per-agent identity and project authorization
+- [x] Local agent identities and internal project permission checks
+- [ ] Enforce project permissions at the memory access boundary
 - [ ] Authorized shared memory through MCP
 - [ ] Controlled inter-agent messaging
 - [ ] OAuth authorization and credential renewal
