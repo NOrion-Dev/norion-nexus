@@ -33,7 +33,7 @@ class TestMigrations(unittest.TestCase):
         )
 
         db.execute(
-            "INSERT INTO memory_entries VALUES "
+            "INSERT INTO memory_entries (project_id, entry_id, body, created_at) VALUES "
             "('p','e','Note','2026-12-26T00:00:00Z')"
         )
 
@@ -44,7 +44,7 @@ class TestMigrations(unittest.TestCase):
 
         self.assertEqual(
             db.execute("PRAGMA user_version").fetchone(),
-            (1,),
+            (2,),
         )
 
         self.assertEqual(
@@ -65,7 +65,7 @@ class TestMigrations(unittest.TestCase):
 
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute(
-                "INSERT INTO memory_entries VALUES "
+                "INSERT INTO memory_entries (project_id, entry_id, body, created_at) VALUES "
                 "('p','e','Note','t')"
             )
 
@@ -77,7 +77,7 @@ class TestMigrations(unittest.TestCase):
         )
 
         sql = (
-            "INSERT INTO memory_entries VALUES "
+            "INSERT INTO memory_entries (project_id, entry_id, body, created_at) VALUES "
             "('p','e',?,'t')"
         )
 

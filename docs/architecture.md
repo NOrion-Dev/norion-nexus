@@ -46,7 +46,7 @@ The two clients were tested in separate sessions.
 ## 6. Pending Components
 
 - Authorized MCP memory tools
-- Retention, deletion, authorship and backup policy for shared notes
+- [Proposed note lifecycle and backup handling](ADR/ADR-009.md)
 - Controlled messaging and task orchestration
 
 ## 7. Constraints

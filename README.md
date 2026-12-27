@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB)
 ![MCP](https://img.shields.io/badge/MCP-2.3.0-222222)
-![Tests](https://img.shields.io/badge/Tests-142%20Passed-2EA043)
+![Tests](https://img.shields.io/badge/Tests-150%20Passed-2EA043)
 ![Status](https://img.shields.io/badge/Status-Experimental-orange)
 ![Version](https://img.shields.io/badge/Version-0.1.0-blue)
 
@@ -31,7 +31,7 @@ network security and AI interoperability using Python.
 - Project-scoped SQLite persistence for internal use.
 - Transactional schema initialization and rollback.
 - Private local database storage on Linux.
-- 142 automated tests covering application and security behavior.
+- 150 automated tests covering application and security behavior.
 - Architecture Decision Records (ADRs).
 
 ## Architecture
@@ -202,6 +202,19 @@ An absolute XDG_DATA_HOME overrides the default data directory.
 The database is created when the storage layer is opened.
 Database files remain outside the Git repository.
 
+### SQLite schema upgrade
+
+Opening storage upgrades a recognized version 1 database to version 2
+in one transaction. Before opening a persistent store, keep a private,
+verified backup outside the repository. Older builds reject version 2.
+Changing the Git branch does not revert a migrated database.
+
+Existing notes retain their identifiers, bodies and timestamps.
+The new author_agent_id and expires_at fields are nullable as a pair.
+The current note service still leaves both fields unset. Authorship,
+expiration filtering and deletion remain pending. Use synthetic data only.
+See [ADR-009](docs/ADR/ADR-009.md) for the proposed lifecycle.
+
 The storage layer has been validated across independent
 Python processes using synthetic data.
 
@@ -242,7 +255,7 @@ Last documented validation: December 27, 2026.
 | Resource-bound verification | 8 |
 | Bearer authentication regression | 6 |
 | Codex CLI launcher | 12 |
-| SQLite schema migrations | 6 |
+| SQLite schema migrations | 14 |
 | Storage security and persistence | 8 |
 | Project memory operations | 6 |
 | Project permissions | 8 |
@@ -251,7 +264,7 @@ Last documented validation: December 27, 2026.
 | Agent runtime | 7 |
 | Authorized memory operations | 12 |
 | Cross-process note retrieval | 1 |
-| **Total** | **142** |
+| **Total** | **150** |
 
 The repository history was also scanned using Gitleaks
 v8.30.1. No secrets were detected in the nine commits
