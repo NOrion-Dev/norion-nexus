@@ -25,7 +25,7 @@ The two clients were tested in separate sessions.
 - Remote Claude connector and local Codex CLI launcher
 - [Project-scoped SQLite storage](ADR/ADR-006.md)
 - Transactional schema initialization
-- Internal project memory operations
+- [Authorized internal note operations](ADR/ADR-008.md)
 - [Optional local identities and project policy](ADR/ADR-007.md)
 
 ## 4. Local Configuration
@@ -46,7 +46,7 @@ The two clients were tested in separate sessions.
 ## 6. Pending Components
 
 - Authorized MCP memory tools
-- Enforcing project permissions on storage operations
+- Retention, deletion, authorship and backup policy for shared notes
 - Controlled messaging and task orchestration
 
 ## 7. Constraints
@@ -88,8 +88,13 @@ revokes both on normal exit. It has no interactive rotation command.
 ### Authorization
 
 AgentVerifier.authorize verifies the credential before ProjectPolicy
-checks the exact identity, project and operation. This internal helper
-is not called by the two public status tools or by direct SQLite calls.
+checks the exact identity, project and operation. AuthorizedMemory calls
+this helper before opening a connection. It requires APPEND to add a
+note and READ to retrieve or list notes. Trusted code supplies the
+policy and can replace it for subsequent operations.
+
+Direct SQLite functions bypass these checks. Project creation remains a
+trusted setup operation. The two MCP status tools do not call this service.
 
 The initial required scope is nexus:read.
 

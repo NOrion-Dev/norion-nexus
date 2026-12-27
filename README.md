@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB)
 ![MCP](https://img.shields.io/badge/MCP-2.3.0-222222)
-![Tests](https://img.shields.io/badge/Tests-129%20Passed-2EA043)
+![Tests](https://img.shields.io/badge/Tests-142%20Passed-2EA043)
 ![Status](https://img.shields.io/badge/Status-Experimental-orange)
 ![Version](https://img.shields.io/badge/Version-0.1.0-blue)
 
@@ -31,7 +31,7 @@ network security and AI interoperability using Python.
 - Project-scoped SQLite persistence for internal use.
 - Transactional schema initialization and rollback.
 - Private local database storage on Linux.
-- 129 automated tests covering application and security behavior.
+- 142 automated tests covering application and security behavior.
 - Architecture Decision Records (ADRs).
 
 ## Architecture
@@ -205,8 +205,13 @@ Database files remain outside the Git repository.
 The storage layer has been validated across independent
 Python processes using synthetic data.
 
-Memory operations are internal. The project policy is tested separately
-from SQLite. No MCP tool can read or append notes.
+[AuthorizedMemory](docs/ADR/ADR-008.md) checks the credential, project
+and operation before opening SQLite. A writer can append a note and a
+separate reader can retrieve it after the writer exits. The test uses
+synthetic data and a temporary database.
+
+Direct storage calls bypass this internal service. No MCP tool can read
+or append notes.
 
 SQLite contents are not encrypted at rest by default.
 
@@ -244,7 +249,9 @@ Last documented validation: December 27, 2026.
 | Agent credential verification | 9 |
 | Agent HTTP integration | 5 |
 | Agent runtime | 7 |
-| **Total** | **129** |
+| Authorized memory operations | 12 |
+| Cross-process note retrieval | 1 |
+| **Total** | **142** |
 
 The repository history was also scanned using Gitleaks
 v8.30.1. No secrets were detected in the nine commits
@@ -318,6 +325,7 @@ norion-nexus/
 │   └── norion_nexus/
 │       ├── __init__.py
 │       ├── agent_runtime.py
+│       ├── authorized_memory.py
 │       ├── codex.py
 │       ├── config.py
 │       ├── memory.py
@@ -369,7 +377,8 @@ norion-nexus/
 - [x] Local Codex CLI integration on Linux
 - [x] Internal project-scoped SQLite persistence
 - [x] Local agent identities and internal project permission checks
-- [ ] Enforce project permissions at the memory access boundary
+- [x] Enforce per-project permissions in the internal note service
+- [ ] Define retention, deletion, backup handling and note authorship
 - [ ] Authorized shared memory through MCP
 - [ ] Controlled inter-agent messaging
 - [ ] OAuth authorization and credential renewal
