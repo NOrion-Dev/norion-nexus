@@ -33,6 +33,35 @@ get_server_info:
 - status: online
 - developer: NOrionDev
 
+## Local agent validation on December 27, 2026
+
+All 129 automated tests passed with no errors, failures or skips on
+MCP SDK 2.3.0. The 29 new tests cover project permissions (8), agent
+verification (9), HTTP behavior (5) and runtime cleanup (7).
+
+### Live loopback check
+
+With port 8000 free and tunnels disconnected, run from the project root.
+
+```bash
+uv run --locked python scripts/check_agent_runtime.py
+```
+
+This separate check starts the experimental server twice with a temporary
+runtime directory. It is excluded from the automated test count.
+
+| Observation | Result |
+|---|---|
+| Listener ownership, separate files and permissions | Passed |
+| Missing and invalid credentials | HTTP 401 |
+| Both credentials, discovery and both tools on each start | HTTP 200 |
+| Both previous credentials after restart | HTTP 401 |
+| Both shutdowns | Zero remaining files and port available |
+
+The check uses HTTP requests in sequence. It does not launch interactive
+assistants or exercise memory access. The automated HTTP tests separately
+verify that revoking one credential leaves the other usable.
+
 ## SQLite persistence validation
 
 Validation date: December 26, 2026.
@@ -92,8 +121,8 @@ and recovered the original note.
 
 The validation used synthetic records and temporary storage.
 
-Project-scoped queries were verified. Individual agent
-authorization and MCP memory operations remain pending.
+At this milestone, project-scoped queries were verified. Agent permissions
+and MCP memory operations were pending.
 
 The database does not provide encryption at rest by default.
 

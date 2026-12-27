@@ -50,6 +50,19 @@ information or sensitive reproduction details.
 - Resource-specific token validation.
 - Scope-based authorization.
 
+### Local agent boundaries
+
+The optional two-agent runtime requires a loopback configuration and
+rejects a configured tunnel host. Keep external forwarding disabled.
+Separate bearer credentials distinguish their holders at the server.
+Processes with the same Linux user ID may read both files. Use synthetic
+data only. Never share a credential file or include its contents in logs.
+
+A forced shutdown can leave files behind. Stop the issuing server and
+check file ownership and process status before removing a stale file.
+The standard client identity is ineligible for project grants.
+Project memory remains internal.
+
 ### Credential management
 
 - Credentials are generated at runtime.
